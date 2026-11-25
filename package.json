@@ -1,0 +1,14 @@
+{
+  "name": "ensemble-practice-scheduler",
+  "version": "1.2.0",
+  "private": true,
+  "description": "향상회 공연 연습 시간표 · Google Sheets 양방향 연동",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.cjs",
+    "check": "node tools/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
