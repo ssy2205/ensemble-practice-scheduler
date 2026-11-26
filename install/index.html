@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#eff6f2">
+  <meta name="theme-color" content="#f6f7fa">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>앙상블 홈 화면에 추가</title>
@@ -14,25 +14,31 @@
   <script type="module" src="./launcher.js"></script>
 </head>
 <body>
-  <main class="sheet" aria-labelledby="title">
-    <img class="app-icon" src="./icon-192.png" width="68" height="68" alt="">
-    <div>
-      <p class="brand">ENSEMBLE</p>
-      <h1 id="title">앙상블을 홈 화면에</h1>
-      <p class="intro">홈 화면에서 연습표를 바로 여세요.</p>
+  <header class="masthead">
+    <span class="brand" lang="en"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>ENSEMBLE<span class="brand-dot" aria-hidden="true">.</span></span>
+  </header>
+  <main class="hero" aria-labelledby="title">
+    <div class="hero-copy">
+      <h1 id="title"><span class="wordmark" lang="en">ENSEMBLE</span><span class="heading">앙상블을 홈 화면에</span></h1>
+      <p class="intro">아이콘을 눌러 연습표를 바로 열 수 있어요.</p>
+      <div class="launcher">
+        <div class="actions">
+          <button type="button" id="install-button" class="primary" hidden>설치하기</button>
+          <a id="open-app" class="secondary" target="_top" rel="noreferrer" hidden>연습표 열기</a>
+        </div>
+        <p id="status" class="status" role="status">설치 화면을 준비하고 있어요.</p>
+        <ol id="instructions" class="instructions" hidden></ol>
+        <form id="pair-form" class="pair-form" hidden>
+          <label for="pair-url">연습표 주소</label>
+          <input id="pair-url" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+          <button type="submit" class="primary">연습표 연결</button>
+        </form>
+        <noscript><p class="status">연습표를 연결하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+      </div>
     </div>
-    <div class="actions">
-      <button type="button" id="install-button" class="primary" hidden>설치하기</button>
-      <a id="open-app" class="secondary" target="_top" rel="noreferrer" hidden>연습표 열기</a>
+    <div class="hero-art" aria-hidden="true">
+      <img src="./icon-512.png" width="512" height="512" alt="">
     </div>
-    <p id="status" class="status" role="status">설치 화면을 준비하고 있어요.</p>
-    <ol id="instructions" class="instructions" hidden></ol>
-    <form id="pair-form" class="pair-form" hidden>
-      <label for="pair-url">연습표 주소</label>
-      <input id="pair-url" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-      <button type="submit" class="primary">연습표 연결</button>
-    </form>
-    <noscript><p class="status">연습표를 연결하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
   </main>
 </body>
 </html>

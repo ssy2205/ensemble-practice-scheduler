@@ -1,6 +1,6 @@
 'use strict';
 
-const cacheName = 'ensemble-install-v1';
+const cacheName = 'ensemble-install-v2';
 const scope = new URL(self.registration.scope);
 const local = path => new URL(path, scope).href;
 const offlinePage = local('./offline.html');
@@ -10,7 +10,9 @@ const assets = [
 ].map(local);
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(cacheName)
+    .then(cache => cache.addAll(assets.map(url => new Request(url, {cache: 'reload'}))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
