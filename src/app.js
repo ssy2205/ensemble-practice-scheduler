@@ -32,7 +32,7 @@
   const live = !!(window.google && google.script && google.script.run);
   const STORAGE = 'ensemble.preferences.v1';
   const PREVIEW_STORAGE = 'ensemble.preview.v1';
-  const INSTALL_GUIDE_SEEN = 'ensemble.install-guide.seen.v1';
+  const INSTALL_GUIDE_SEEN = 'ensemble.install-guide.seen.v2';
   let storageWorking = true;
   function readLocal(key) { try { return localStorage.getItem(key); } catch (_) { storageWorking = false; return null; } }
   function writeLocal(key, value) { try { localStorage.setItem(key, value); return true; } catch (_) { storageWorking = false; return false; } }
@@ -60,6 +60,7 @@
   let installGuideSeen = false;
   let installedHere = false;
   let deferredInstall;
+  let installLaunchUrl = null;
   let glassScene=null;
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   let transitionToken=0, pendingRoute=null, allowRouteRender=false;
@@ -88,20 +89,20 @@
   }
 
   function syncInstallGuide() {
-    const available = canShowInstallGuide();
+    const available = canShowInstallGuide() && (installLaunchUrl !== null || !!deferredInstall);
+    const launchLink = $('#install-guide-launch');
     $('#install-help').hidden = !available;
     $('#install-guide-native').hidden = !available || !deferredInstall;
+    launchLink.hidden = !available || !!deferredInstall || !installLaunchUrl;
+    if (launchLink.hidden) launchLink.removeAttribute('href');
+    else launchLink.href = installLaunchUrl;
+    $('#install-guide-manual').hidden = !available || !!deferredInstall || !!installLaunchUrl;
     if (!available && installDialog.open) installDialog.close();
+    return available;
   }
 
   function showInstallGuide() {
-    if (!canShowInstallGuide() || installDialog.open || modal.open || state.pickerBusy || state.transitioning) return;
-    $('#install-guide-steps').replaceChildren(...installSteps().map(text => {
-      const item = document.createElement('li');
-      item.textContent = text;
-      return item;
-    }));
-    syncInstallGuide();
+    if (installDialog.open || modal.open || state.pickerBusy || state.transitioning || !syncInstallGuide()) return;
     installDialog.showModal();
     if (!installGuideSeen) {
       installGuideSeen = true;
@@ -132,11 +133,17 @@
     syncInstallGuide();
     if (!canShowInstallGuide()) return;
     installGuideSeen = readLocal(INSTALL_GUIDE_SEEN) === '1';
+    $('#install-guide-steps').replaceChildren(...installSteps().map(text => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }));
     window.addEventListener('beforeinstallprompt', event => {
       if (!canShowInstallGuide()) return;
       event.preventDefault();
       deferredInstall = event;
       syncInstallGuide();
+      maybeShowInstallGuide();
     });
     window.addEventListener('appinstalled', () => {
       installedHere = true;
@@ -144,6 +151,15 @@
       syncInstallGuide();
     });
     standaloneMode.addEventListener?.('change', syncInstallGuide);
+    gas('getInstallLaunchUrl').then(value => {
+      const url = new URL(value);
+      return url.protocol === 'https:' && !url.username && !url.password && !url.search &&
+        url.pathname === '/install/' && /^#app=[A-Za-z0-9_-]+$/.test(url.hash) ? url.href : '';
+    }).catch(() => '').then(url => {
+      installLaunchUrl = url;
+      syncInstallGuide();
+      maybeShowInstallGuide();
+    });
     if (installGuideSeen) return;
     const afterPaint = () => setTimeout(() => {
       installGuideReady = true;

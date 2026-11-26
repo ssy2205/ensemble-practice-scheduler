@@ -23,6 +23,9 @@ function harness(options = {}) {
       getScriptProperties() { return { getProperty: name => pickerProperties[name] }; }
     },
     ScriptApp: {
+      getService() {
+        return { getUrl: () => options.appUrl ?? 'https://script.google.com/macros/s/example_Deployment-ID/exec' };
+      },
       getOAuthToken() {
         calls.tokens++;
         return 'fixture-oauth-token';
@@ -118,6 +121,7 @@ function harness(options = {}) {
   return {
     raw,
     calls,
+    getInstallLaunchUrl: sandbox.getInstallLaunchUrl,
     getSnapshot: sandbox.getSnapshot,
     savePractice: sandbox.savePractice,
     getPickerConfig: sandbox.getPickerConfig
@@ -137,6 +141,26 @@ test('manifest requests only drive.file and executes as the visiting user', () =
   assert.equal(manifest.webapp.executeAs, 'USER_ACCESSING');
   assert.equal(manifest.webapp.access, 'MYSELF');
   assert.deepEqual(manifest.dependencies.enabledAdvancedServices.map(service => service.serviceId), ['drive', 'sheets']);
+});
+
+test('installer links include only the configured HTTPS origin and active Apps Script deployment ID', () => {
+  const h = harness({ pickerProperties: { ENSEMBLE_INSTALL_ORIGIN: ' https://ensemble.example/ ' } });
+  assert.equal(h.getInstallLaunchUrl(), 'https://ensemble.example/install/#app=example_Deployment-ID');
+  assert.equal(h.calls.file, 0);
+  assert.equal(h.calls.tokens, 0);
+});
+
+test('installer link falls back for invalid origins and non-production app URLs', () => {
+  for (const origin of ['', 'http://ensemble.example', 'https://ensemble.example/install/',
+    'https://me@ensemble.example', 'https://ensemble.example/?query=1', 'https://ensemble.example:99999',
+    'https://-ensemble.example']) {
+    assert.equal(harness({ pickerProperties: { ENSEMBLE_INSTALL_ORIGIN: origin } }).getInstallLaunchUrl(), '');
+  }
+  for (const appUrl of ['', 'https://script.google.com/macros/s/example/dev',
+    'https://example.com/macros/s/example/exec', 'https://script.google.com/macros/s/example/exec?x=1']) {
+    const h = harness({ appUrl, pickerProperties: { ENSEMBLE_INSTALL_ORIGIN: 'https://ensemble.example' } });
+    assert.equal(h.getInstallLaunchUrl(), '');
+  }
 });
 
 test('picker supplies a visiting-user token and only the fixed file', () => {

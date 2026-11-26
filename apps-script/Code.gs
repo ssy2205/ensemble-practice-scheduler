@@ -26,6 +26,18 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
 
+function getInstallLaunchUrl() {
+  const value = String(PropertiesService.getScriptProperties().getProperty('ENSEMBLE_INSTALL_ORIGIN') || '').trim();
+  const origin = /^https:\/\/([a-z0-9.-]+)(?::([1-9]\d{0,4}))?\/?$/i.exec(value);
+  if (!origin || (origin[2] && Number(origin[2]) > 65535)) return '';
+  const labels = origin[1].split('.');
+  if (labels.length < 2 || labels.some(label => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))) return '';
+
+  const deployment = /^https:\/\/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]+)\/exec$/.exec(ScriptApp.getService().getUrl() || '');
+  if (!deployment) return '';
+  return value.replace(/\/$/, '') + '/install/#app=' + deployment[1];
+}
+
 /** Return only the visiting user's short-lived, file-scoped token for Google Picker. */
 function getPickerConfig() {
   const properties = PropertiesService.getScriptProperties();

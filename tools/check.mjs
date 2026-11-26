@@ -34,3 +34,21 @@ for (let i = 0; i < names.length; i++) {
   if (!match || decode(match[1]) !== fs.readFileSync(path.join(root, 'deployment', names[i]), 'utf8')) throw new Error('Guide copy content differs from deployment/' + names[i]);
 }
 console.log('All three copyable deployment files match the originals.');
+
+const install = path.join(root, 'install');
+const launcherManifest = JSON.parse(fs.readFileSync(path.join(install, 'manifest.webmanifest'), 'utf8'));
+if (launcherManifest.scope !== './' || launcherManifest.start_url !== './?source=app' || launcherManifest.display !== 'standalone') {
+  throw new Error('Unexpected launcher scope or startup mode.');
+}
+for (const size of [192, 512]) {
+  const icon = launcherManifest.icons.find(item => item.sizes === `${size}x${size}` && item.purpose === 'any');
+  if (!icon) throw new Error(`Missing ${size}px launcher icon.`);
+  const png = fs.readFileSync(path.join(install, icon.src));
+  if (png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || png.readUInt32BE(16) !== size || png.readUInt32BE(20) !== size) {
+    throw new Error(`Incorrect size or format for ${icon.src}.`);
+  }
+}
+for (const file of ['launcher.js', 'sw.js']) {
+  new vm.Script(fs.readFileSync(path.join(install, file), 'utf8'), {filename: `install/${file}`});
+}
+console.log('Launcher manifest, icons, and JavaScript checks passed.');

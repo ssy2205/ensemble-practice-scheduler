@@ -49,7 +49,7 @@
         <span>나의 연습 일정</span><i aria-hidden="true"></i><span>함께 비는 시간</span><i aria-hidden="true"></i><span>스프레드시트 연동</span>
       </div>
     </div>
-    <footer class="welcome-footer"><span>OUR TIME, IN SYNC.</span><span class="welcome-footer-actions"><span id="welcome-mode-label">Google 스프레드시트와 함께</span><button type="button" id="install-help" class="text-button" data-action="install-guide" aria-haspopup="dialog" hidden>홈 화면에 추가 안내</button></span></footer>
+    <footer class="welcome-footer"><span>OUR TIME, IN SYNC.</span><span class="welcome-footer-actions"><span id="welcome-mode-label">Google 스프레드시트와 함께</span><button type="button" id="install-help" class="text-button" data-action="install-guide" aria-haspopup="dialog" hidden>홈 화면에 추가</button></span></footer>
   </section>
   <div id="workspace-screen" hidden>
   <div class="ambient ambient-mint" aria-hidden="true"></div>
@@ -85,8 +85,8 @@
   </div>
   <dialog id="install-guide" class="modal glass" aria-labelledby="install-guide-title" aria-describedby="install-guide-description">
     <div class="modal-header"><div><h2 id="install-guide-title">홈 화면에 ENSEMBLE 추가</h2><p id="install-guide-description">홈 화면에서 연습표를 바로 열 수 있어요.</p></div></div>
-    <div class="modal-body"><ol id="install-guide-steps" class="install-guide-steps"></ol></div>
-    <div class="modal-footer"><div class="actions"><button type="button" class="button button-quiet" data-action="close-install-guide" autofocus>닫기</button><button type="button" id="install-guide-native" class="button button-primary" data-action="install-native" hidden>브라우저에서 설치</button></div></div>
+    <div id="install-guide-manual" class="modal-body" hidden><ol id="install-guide-steps" class="install-guide-steps"></ol></div>
+    <div class="modal-footer"><div class="actions"><button type="button" class="button button-quiet" data-action="close-install-guide" autofocus>나중에</button><a id="install-guide-launch" class="button button-primary" target="_top" rel="noopener noreferrer" hidden>설치 페이지 열기</a><button type="button" id="install-guide-native" class="button button-primary" data-action="install-native" hidden>앱 설치</button></div></div>
   </dialog>
   <!-- CORE -->
   <!-- DATA -->
